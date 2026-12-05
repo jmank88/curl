@@ -1,9 +1,10 @@
 env CURLETH=https://rpc.gochain.io
 exec curleth -n -p -id 1 eth getBlockByNumber 28349565 false
+! stdout .
 cmp stderr err.txt
 
 -- err.txt --
-curl -H Content-Type: application/json -s -X POST -d {
+curl -H 'Content-Type: application/json' -sS -X POST --data-raw '{
   "jsonrpc": "2.0",
   "id": 1,
   "method": "eth_getBlockByNumber",
@@ -11,4 +12,4 @@ curl -H Content-Type: application/json -s -X POST -d {
     "0x1b0947d",
     false
   ]
-} https://rpc.gochain.io
+}' https://rpc.gochain.io

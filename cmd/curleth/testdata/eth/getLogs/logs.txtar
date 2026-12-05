@@ -1,0 +1,54 @@
+env CURLETH=https://rpc.example.com
+
+# Filter flags with decimal blocks, repeatable address, and topic wildcard/OR
+exec curleth -n -p -id 1 eth getLogs -from 100 -to latest -address 0xaaa -address 0xbbb -topic 0x111 -topic null -topic 0x222,0x333
+cmp stderr logs_flags.txt
+
+# blockHash mode without CURLETH (trailing url)
+env CURLETH=
+exec curleth -n -id 1 eth getLogs -blockHash 0xdeadbeef -address 0xaaa https://rpc.example.com
+cmp stderr logs_hash.txt
+
+# Raw JSON passthrough
+env CURLETH=https://rpc.example.com
+exec curleth -n -id 1 eth getLogs '{"fromBlock":"safe","toBlock":"finalized"}'
+cmp stderr logs_raw.txt
+
+# Empty getLogs sends empty filter object
+exec curleth -n -id 1 eth getLogs
+cmp stderr logs_empty.txt
+
+# Mutually exclusive flags fail
+! exec curleth -n -id 1 eth getLogs -from 100 -blockHash 0xdeadbeef
+stderr '-blockHash cannot be combined with -from or -to'
+
+-- logs_flags.txt --
+curl -H 'Content-Type: application/json' -sS -X POST --data-raw '{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "eth_getLogs",
+  "params": [
+    {
+      "fromBlock": "0x64",
+      "toBlock": "latest",
+      "address": [
+        "0xaaa",
+        "0xbbb"
+      ],
+      "topics": [
+        "0x111",
+        null,
+        [
+          "0x222",
+          "0x333"
+        ]
+      ]
+    }
+  ]
+}' https://rpc.example.com
+-- logs_hash.txt --
+curl -H 'Content-Type: application/json' -sS -X POST --data-raw '{"jsonrpc":"2.0","id":1,"method":"eth_getLogs","params":[{"blockHash":"0xdeadbeef","address":"0xaaa"}]}' https://rpc.example.com
+-- logs_raw.txt --
+curl -H 'Content-Type: application/json' -sS -X POST --data-raw '{"jsonrpc":"2.0","id":1,"method":"eth_getLogs","params":[{"fromBlock":"safe","toBlock":"finalized"}]}' https://rpc.example.com
+-- logs_empty.txt --
+curl -H 'Content-Type: application/json' -sS -X POST --data-raw '{"jsonrpc":"2.0","id":1,"method":"eth_getLogs","params":[{}]}' https://rpc.example.com
