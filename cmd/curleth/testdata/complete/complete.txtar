@@ -1,0 +1,62 @@
+# -id expects a value, not a subcommand
+env COMP_LINE='curleth -id '
+env COMP_POINT=12
+exec curleth
+! stdout .
+
+# getBalance 2nd arg predicts block tags including safe and finalized
+env COMP_LINE='curleth eth getBalance 0xabc '
+env COMP_POINT=29
+exec curleth
+stdout '^earliest$'
+stdout '^finalized$'
+stdout '^latest$'
+stdout '^pending$'
+stdout '^safe$'
+! stdout '^true$'
+
+# Singular getTransactionBy... (fixed typos)
+env COMP_LINE='curleth eth getTransactionBy'
+env COMP_POINT=28
+exec curleth
+stdout '^getTransactionByHash$'
+stdout '^getTransactionByBlockHashAndIndex$'
+stdout '^getTransactionByBlockNumberAndIndex$'
+
+# getLogs -from predicts block tags
+env COMP_LINE='curleth eth getLogs -from '
+env COMP_POINT=26
+exec curleth
+stdout '^finalized$'
+stdout '^safe$'
+
+# call predicts block tags after tx flags
+env COMP_LINE='curleth eth call -to 0xabc '
+env COMP_POINT=27
+exec curleth
+stdout '^latest$'
+stdout '^safe$'
+
+# call predicts block tags after raw JSON object
+env COMP_LINE='curleth eth call {"to":"0xabc"} '
+env COMP_POINT=32
+exec curleth
+stdout '^latest$'
+stdout '^finalized$'
+
+# Root flags are not suggested after a subcommand
+env COMP_LINE='curleth eth getBalance -'
+env COMP_POINT=24
+exec curleth
+! stdout '^-x$'
+! stdout '^-id$'
+
+# New namespaces are completed
+env COMP_LINE='curleth '
+env COMP_POINT=8
+exec curleth
+stdout '^debug$'
+stdout '^txpool$'
+stdout '^eth$'
+stdout '^net$'
+stdout '^web3$'

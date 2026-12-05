@@ -1,0 +1,25 @@
+# Top-level help prints usage
+exec curleth -h
+stderr 'Usage:'
+stderr 'CURLETH - set to omit url arg'
+stderr '-install'
+
+# Subcommand help exits 0 and prints method flags
+exec curleth eth getLogs -h
+stderr 'Usage of curleth eth getLogs:'
+stderr '-blockHash'
+
+# Too few arguments without CURLETH
+env CURLETH=
+! exec curleth eth
+stderr 'Too few arguments 1, need at least 3: .* \[url\]'
+
+# Too few arguments with CURLETH set
+env CURLETH=https://rpc.example.com
+! exec curleth eth
+stderr 'Too few arguments 1, need at least 2:'
+
+# Missing URL when CURLETH is unset
+env CURLETH=
+! exec curleth eth chainId
+stderr 'missing url argument'

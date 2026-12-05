@@ -1,0 +1,31 @@
+env CURLETH=https://rpc.example.com
+
+# Custom headers + zero-arg method
+exec curleth -n -id 1 -H 'Authorization: Bearer tok' eth chainId
+cmp stderr chain_id.txt
+
+# feeHistory with JSON float array
+exec curleth -n -id 1 eth feeHistory 10 latest '[25,50,75]'
+cmp stderr fee_history.txt
+
+# sendRawTransactionSync keeps integer ms timeout (not hex)
+exec curleth -n -id 1 eth sendRawTransactionSync 0xdeadbeef 5000
+cmp stderr sync_tx.txt
+
+# debug & txpool namespaces
+exec curleth -n -id 1 debug getRawBlock finalized
+cmp stderr debug_block.txt
+
+exec curleth -n -id 1 txpool contentFrom 0x111
+cmp stderr txpool_from.txt
+
+-- chain_id.txt --
+curl -H 'Content-Type: application/json' -H 'Authorization: Bearer tok' -sS -X POST --data-raw '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}' https://rpc.example.com
+-- fee_history.txt --
+curl -H 'Content-Type: application/json' -sS -X POST --data-raw '{"jsonrpc":"2.0","id":1,"method":"eth_feeHistory","params":["0xa","latest",[25,50,75]]}' https://rpc.example.com
+-- sync_tx.txt --
+curl -H 'Content-Type: application/json' -sS -X POST --data-raw '{"jsonrpc":"2.0","id":1,"method":"eth_sendRawTransactionSync","params":["0xdeadbeef",5000]}' https://rpc.example.com
+-- debug_block.txt --
+curl -H 'Content-Type: application/json' -sS -X POST --data-raw '{"jsonrpc":"2.0","id":1,"method":"debug_getRawBlock","params":["finalized"]}' https://rpc.example.com
+-- txpool_from.txt --
+curl -H 'Content-Type: application/json' -sS -X POST --data-raw '{"jsonrpc":"2.0","id":1,"method":"txpool_contentFrom","params":["0x111"]}' https://rpc.example.com
